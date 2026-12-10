@@ -1,4 +1,12 @@
-// src/data/portfolio.ts — single source of truth derived from Info.md
+// src/data/portfolio.ts — single source of truth
+import chatifyImg from '../assets/chatify.png';
+import cinmatchImg from '../assets/cinmatch.png';
+
+export type TextSegment =
+  | string
+  | { text: string; strong?: boolean; code?: boolean };
+
+export type AccentTone = 'teal' | 'indigo' | 'violet' | 'amber';
 
 export const identity = {
   fullName: 'Syed Aakib Hossain',
@@ -18,32 +26,63 @@ export const contact = {
     'https://www.linkedin.com/in/syed-aakib-hossain-657b7b383?utm_source=share_via&utm_content=profile&utm_medium=member_android',
 };
 
-export const about = {
+export const about: {
+  sectionTitle: string;
+  paragraphs: TextSegment[][];
+  focusList: TextSegment[][];
+  pullQuote: TextSegment[];
+} = {
   sectionTitle: '01. About Me',
   paragraphs: [
-    `I'm a Computer Science student specializing in <strong>Artificial Intelligence & Machine Learning</strong>, passionate about building systems that are both intelligent and production-ready.`,
-    `I've independently designed and deployed two full-stack applications — a <strong>real-time chat platform</strong> with WebSocket delivery and a <strong>content-based movie recommender</strong> powered by NLP and cosine similarity. Both are live and open-sourced.`,
+    [
+      "I'm a Computer Science student specializing in ",
+      { text: 'Artificial Intelligence & Machine Learning', strong: true },
+      ', passionate about building systems that are both intelligent and production-ready.',
+    ],
+    [
+      "I've independently designed and deployed two full-stack applications — a ",
+      { text: 'real-time chat platform', strong: true },
+      ' with WebSocket delivery and a ',
+      { text: 'content-based movie recommender', strong: true },
+      ' powered by NLP and cosine similarity. Both are live and open-sourced.',
+    ],
   ],
   focusList: [
-    'Async backend architecture with <strong>FastAPI</strong> & <strong>SQLAlchemy</strong>',
-    'Real-time systems with <strong>WebSockets</strong> and optimistic UI',
-    'Applied ML — NLP pipelines, vectorization, similarity ranking',
-    'Production concerns: auth, rate limiting, caching, deployment',
+    [
+      'Async backend architecture with ',
+      { text: 'FastAPI', strong: true },
+      ' & ',
+      { text: 'SQLAlchemy', strong: true },
+    ],
+    [
+      'Real-time systems with ',
+      { text: 'WebSockets', strong: true },
+      ' and optimistic UI',
+    ],
+    ['Applied ML — NLP pipelines, vectorization, similarity ranking'],
+    ['Production concerns: auth, rate limiting, caching, deployment'],
   ],
-  pullQuote:
-    "I'm currently looking for an <strong>internship</strong> where I can contribute to real products and grow alongside experienced engineers.",
+  pullQuote: [
+    "I'm currently looking for an ",
+    { text: 'internship', strong: true },
+    ' where I can contribute to real products and grow alongside experienced engineers.',
+  ],
 };
 
 export interface SkillCategory {
-  icon: string;
+  id: 'backend' | 'frontend' | 'aiml' | 'dataops';
+  tone: AccentTone;
   category: string;
+  summary: string;
   skills: string[];
 }
 
 export const skills: SkillCategory[] = [
   {
-    icon: '⚡',
+    id: 'backend',
+    tone: 'teal',
     category: 'Backend',
+    summary: 'Async APIs, real-time sockets & auth flows',
     skills: [
       'Python',
       'FastAPI',
@@ -56,13 +95,24 @@ export const skills: SkillCategory[] = [
     ],
   },
   {
-    icon: '🎨',
+    id: 'frontend',
+    tone: 'indigo',
     category: 'Frontend',
-    skills: ['React 19', 'TypeScript', 'Vite', 'React Router v7', 'Zustand', 'Tailwind CSS'],
+    summary: 'Reactive interfaces, state management & styling',
+    skills: [
+      'React 19',
+      'TypeScript',
+      'Vite',
+      'React Router v7',
+      'Zustand',
+      'Tailwind CSS',
+    ],
   },
   {
-    icon: '🧠',
+    id: 'aiml',
+    tone: 'violet',
     category: 'AI / ML',
+    summary: 'NLP vectorization, text preprocessing & ranking',
     skills: [
       'scikit-learn',
       'pandas',
@@ -75,63 +125,108 @@ export const skills: SkillCategory[] = [
     ],
   },
   {
-    icon: '🛠️',
+    id: 'dataops',
+    tone: 'amber',
     category: 'Data & Ops',
-    skills: ['Redis', 'SQLite', 'aiosqlite', 'httpx (async)', 'Git', 'Vercel', 'Render'],
+    summary: 'Caching, async storage & cloud deployment',
+    skills: [
+      'Redis',
+      'SQLite',
+      'aiosqlite',
+      'httpx (async)',
+      'Git',
+      'Vercel',
+      'Render',
+    ],
   },
 ];
+
+export type ProjectDomain = 'All' | 'Full-Stack' | 'Real-Time' | 'AI / ML';
 
 export interface Project {
   label: string;
   title: string;
   subtitle: string;
+  domain: ('Full-Stack' | 'Real-Time' | 'AI / ML')[];
+  tone: AccentTone;
+  liveHost: string;
   image: string;
   imageAlt: string;
   reverse: boolean;
   description: string;
-  highlights: string[];
+  highlights: TextSegment[][];
   techStack: string[];
   links: { label: string; href: string }[];
 }
 
 export const projects: Project[] = [
   {
-    label: 'Featured Project',
+    label: 'Featured Project · 01',
     title: 'Chatify',
     subtitle: 'Real-Time Chat Application',
-    image: '/assets/chatify.png',
+    domain: ['Full-Stack', 'Real-Time'],
+    tone: 'teal',
+    liveHost: 'chatify-lime.vercel.app',
+    image: chatifyImg,
     imageAlt: 'Chatify — Real-Time Chat UI screenshot',
     reverse: false,
     description:
       'Full-stack one-on-one messaging platform with instant WebSocket delivery, optimistic UI updates, live typing indicators, and read receipts. Backend is fully async with Redis-backed rate limiting on every endpoint.',
     highlights: [
-      'WebSocket fan-out manager: <code>user_id → [WS]</code>, <code>conversation_id → {user_id}</code>',
-      'JWT auth via HTTP-only cookies with access + refresh rotation',
-      'Redis sliding-window rate limiter (login: 5/min, register: 3/hr)',
-      'Async SQLAlchemy 2 + aiosqlite — zero thread blocking',
-      'Optimistic rendering with <code>temp_id → message:ack</code> reconciliation',
+      [
+        'WebSocket fan-out manager: ',
+        { text: 'user_id → [WS]', code: true },
+        ', ',
+        { text: 'conversation_id → {user_id}', code: true },
+      ],
+      ['JWT auth via HTTP-only cookies with access + refresh rotation'],
+      ['Redis sliding-window rate limiter (login: 5/min, register: 3/hr)'],
+      ['Async SQLAlchemy 2 + aiosqlite — zero thread blocking'],
+      [
+        'Optimistic rendering with ',
+        { text: 'temp_id → message:ack', code: true },
+        ' reconciliation',
+      ],
     ],
-    techStack: ['FastAPI', 'React 19', 'TypeScript', 'WebSockets', 'Redis', 'SQLAlchemy', 'Tailwind', 'sqlite (in dev)', 'postgresql (in prod)'],
+    techStack: [
+      'FastAPI',
+      'React 19',
+      'TypeScript',
+      'WebSockets',
+      'Redis',
+      'SQLAlchemy',
+      'Tailwind',
+      'sqlite (in dev)',
+      'postgresql (in prod)',
+    ],
     links: [
       { label: 'Live Demo', href: 'https://chatify-lime.vercel.app/' },
       { label: 'GitHub', href: 'https://github.com/syedaakibhossain-prog/Chatify' },
     ],
   },
   {
-    label: 'Featured Project',
+    label: 'Featured Project · 02',
     title: 'CineMatch',
     subtitle: 'AI-Powered Movie Recommender',
-    image: '/assets/cinmatch.png',
+    domain: ['Full-Stack', 'AI / ML'],
+    tone: 'violet',
+    liveHost: 'cin-match-six.vercel.app',
+    image: cinmatchImg,
     imageAlt: 'CineMatch — AI Movie Recommender UI screenshot',
     reverse: true,
     description:
       'Content-based recommendation engine that returns 5 personalized movies per query, with live posters from TMDB. Trained on TMDB 5000 dataset using a custom NLP pipeline and cosine similarity ranking.',
     highlights: [
-      'NLP pipeline: tag construction → Porter stemming → CountVectorizer (5K features)',
-      'Cosine similarity over sparse matrix — magnitude-independent ranking',
-      'Concurrent poster fetching with <code>asyncio.gather</code> + <code>httpx</code>',
-      'Atomic Lua sliding-window rate limiter in Redis (100 req/60s)',
-      'Pydantic input sanitization protecting the ML layer',
+      ['NLP pipeline: tag construction → Porter stemming → CountVectorizer (5K features)'],
+      ['Cosine similarity over sparse matrix — magnitude-independent ranking'],
+      [
+        'Concurrent poster fetching with ',
+        { text: 'asyncio.gather', code: true },
+        ' + ',
+        { text: 'httpx', code: true },
+      ],
+      ['Atomic Lua sliding-window rate limiter in Redis (100 req/60s)'],
+      ['Pydantic input sanitization protecting the ML layer'],
     ],
     techStack: ['FastAPI', 'scikit-learn', 'nltk', 'Redis', 'httpx', 'pandas', 'Vanilla JS'],
     links: [

@@ -1,7 +1,10 @@
 // src/hooks/useScrollReveal.ts
 import { useEffect, useRef } from 'react';
 
-export function useScrollReveal<T extends HTMLElement>() {
+export function useScrollReveal<T extends HTMLElement>(
+  threshold = 0.1,
+  forceVisible = false
+) {
   const ref = useRef<T | null>(null);
 
   useEffect(() => {
@@ -9,7 +12,14 @@ export function useScrollReveal<T extends HTMLElement>() {
     if (!el) return;
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
+    if (forceVisible || prefersReduced || typeof IntersectionObserver === 'undefined') {
+      el.classList.add('visible');
+      return;
+    }
+
+    // Reveal immediately if already within the viewport on mount
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.96 && rect.bottom > 0) {
       el.classList.add('visible');
       return;
     }
@@ -21,12 +31,12 @@ export function useScrollReveal<T extends HTMLElement>() {
           observer.unobserve(el);
         }
       },
-      { threshold: 0.12 }
+      { threshold, rootMargin: '0px 0px -40px 0px' }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [threshold, forceVisible]);
 
   return ref;
 }

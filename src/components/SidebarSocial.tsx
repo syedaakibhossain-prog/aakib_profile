@@ -1,5 +1,6 @@
 // src/components/SidebarSocial.tsx
 import { contact } from '../data/portfolio';
+import { GitHubIcon, LinkedInIcon } from './Icons';
 
 export function SidebarSocial() {
   return (
@@ -10,19 +11,21 @@ export function SidebarSocial() {
           href={contact.github}
           target="_blank"
           rel="noopener noreferrer"
-          className="sidebar-link"
+          className="sidebar-icon-link"
           aria-label="GitHub profile"
+          title="GitHub"
         >
-          GitHub
+          <GitHubIcon />
         </a>
         <a
           href={contact.linkedin}
           target="_blank"
           rel="noopener noreferrer"
-          className="sidebar-link"
+          className="sidebar-icon-link"
           aria-label="LinkedIn profile"
+          title="LinkedIn"
         >
-          LinkedIn
+          <LinkedInIcon />
         </a>
       </div>
 
